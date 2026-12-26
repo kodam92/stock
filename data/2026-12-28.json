@@ -1,0 +1,36 @@
+{
+  "target_session": "2026-12-28",
+  "kr_session": "2026-12-24",
+  "us_session": "2026-12-24",
+  "kr": {
+    "kospi": {"close": 5246.43, "chg": 22.99, "pct": 0.44},
+    "kosdaq": {"close": 737.23, "chg": -3.30, "pct": -0.45},
+    "usdkrw": 1335.4,
+    "kospi_turnover_trillion_krw": 10.4,
+    "flows_100m_krw": {
+      "kospi": {"individual": -14817, "foreign": -3065, "institution": 17874},
+      "kosdaq": {"individual": 678, "foreign": 218, "institution": -457}
+    },
+    "foreign_net_buy_top": {
+      "kospi": [["LG CNS", 466], ["SK스퀘어", 343], ["삼성SDI", 316], ["현대글로비스", 175], ["SK텔레콤", 135]],
+      "kosdaq": [["(확인 필요)", 162], ["보로노이", 120], ["안랩", 68], ["올릭스", 64], ["ICTK", 60]]
+    },
+    "institution_net_buy_top": {
+      "kospi": [["삼성전자", 5540], ["SK하이닉스", 4577], ["삼성전자우", 899], ["현대모비스", 581], ["LG전자", 573]],
+      "kosdaq": [["안랩", 235], ["테스", 107], ["RFHIC", 73], ["PSK홀딩스", 55], ["미코", 33]]
+    },
+    "foreign_net_sell_top": {
+      "kospi": [["SK하이닉스", 1603], ["삼성전자", 958], ["삼성전자우", 533]]
+    },
+    "foreign_net_buy_top_prev_2026-12-23": [["삼성전자", 1757], ["SK하이닉스", 896], ["두산에너빌리티", 250], ["엔키화이트햇", 159], ["셀트리온", 146], ["LG CNS", 142], ["SK텔레콤", 117], ["알테오젠", 99], ["우리금융지주", 99]],
+    "foreign_streak_note": "12/4~12/22 13거래일 연속 순매도 후 12/23 순매수, 12/24 다시 순매도"
+  },
+  "us": {
+    "dow": {"close": 50539.15, "chg": 432.69, "pct": 0.86},
+    "sp500": {"close": 7430.93, "chg": 52.49, "pct": 0.71},
+    "nasdaq": {"close": 25187.15, "chg": 158.19, "pct": 0.63},
+    "russell2000": {"close": 2701.40},
+    "sox_week_pct": -4.4,
+    "us10y_pct": 5.03
+  }
+}
