@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""reports/*.md, data/*.json -> docs/ (GitHub Pages) 정적 사이트 생성. 표준 라이브러리만 사용.
+"""reports/*.md, data/*.json -> 저장소 루트의 index.html, archive.html, pages/*.html 생성 (GitHub Pages, main 브랜치 / (root)). 표준 라이브러리만 사용.
 
 사용: python3 scripts/build_site.py   (저장소 루트에서)
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "reports"
 DATA = ROOT / "data"
-DOCS = ROOT / "docs"
+DOCS = ROOT  # Pages가 main 브랜치 루트에서 서비스됨
 SITE_TITLE = "국내장 모닝 대시보드"
 WEEKDAYS = "월화수목금토일"
 
@@ -228,7 +228,7 @@ def main():
     reports = sorted({p.stem: p for p in files if re.match(r"\d{4}-\d{2}-\d{2}$", p.stem)}.items(), reverse=True)
     if not reports:
         raise SystemExit("reports/ 에 리포트가 없습니다")
-    (DOCS / "reports").mkdir(parents=True, exist_ok=True)
+    (DOCS / "pages").mkdir(parents=True, exist_ok=True)
     (DOCS / ".nojekyll").write_text("")
 
     def data_for(date):
@@ -244,14 +244,14 @@ def main():
             nav.append(f'<a href="{reports[i-1][0]}.html">{label(reports[i-1][0])} →</a>')
         body += '<p class="meta">' + " &nbsp;|&nbsp; ".join(nav) + "</p>" if nav else ""
         html_ = page(f"{label(date)} · {SITE_TITLE}", body, base="../")
-        (DOCS / "reports" / f"{date}.html").write_text(html_, encoding="utf-8")
+        (DOCS / "pages" / f"{date}.html").write_text(html_, encoding="utf-8")
 
     latest_date, latest_path = reports[0]
     body = kpi_block(data_for(latest_date)) + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>"
-    body += f'<p class="meta">이 리포트의 고정 주소: <a href="reports/{latest_date}.html">reports/{latest_date}.html</a> · <a href="archive.html">지난 리포트 보기</a></p>'
+    body += f'<p class="meta">이 리포트의 고정 주소: <a href="pages/{latest_date}.html">pages/{latest_date}.html</a> · <a href="archive.html">지난 리포트 보기</a></p>'
     (DOCS / "index.html").write_text(page(SITE_TITLE, body), encoding="utf-8")
 
-    items = "".join(f'<li><a href="reports/{d}.html">{label(d)}</a></li>' for d, _ in reports)
+    items = "".join(f'<li><a href="pages/{d}.html">{label(d)}</a></li>' for d, _ in reports)
     (DOCS / "archive.html").write_text(
         page(f"지난 리포트 · {SITE_TITLE}", f"<article><h1>지난 리포트</h1><ul class='archive'>{items}</ul></article>"),
         encoding="utf-8")
