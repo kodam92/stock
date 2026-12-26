@@ -133,6 +133,14 @@ td{font-variant-numeric:tabular-nums}
 a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .up{color:var(--up)}.down{color:var(--down)}li.check{list-style:none;margin-left:-18px}
 .archive{list-style:none;padding:0}.archive li{padding:8px 0;border-bottom:1px solid var(--line)}
+.watch{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:18px 0 0}
+.watch-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--th);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+.watch-form{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap;align-items:center}
+.watch-form input{flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px}
+.watch-form button{padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.watch-form a{font-size:13px}
+h3.sub{font-size:14px;color:var(--muted);margin:0 0 8px}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
 .meta{color:var(--muted);font-size:13px;margin-top:14px}
 """
@@ -186,7 +194,19 @@ def kpi_block(d: dict) -> str:
     if us.get("us10y_pct"):
         tiles.append(f'<div class="kpi"><div class="n">미 10년물</div><div class="v">{us["us10y_pct"]:.2f}%</div>{chg_html()}</div>')
     out = '<div class="kpis">' + "".join(tiles) + "</div>"
+    note = []
+    if d.get("kr_session"):
+        note.append(f"국내 {d['kr_session']}")
+    if d.get("us_session"):
+        note.append(f"미국 {d['us_session']}")
+    if note:
+        out += f'<div class="meta">지표 기준: {" · ".join(note)} 마감</div>'
+    return out
 
+
+def flows_block(d: dict) -> str:
+    kr = (d or {}).get("kr", {})
+    out = ""
     flows = kr.get("flows_100m_krw", {})
     if flows:
         mx = max((abs(v) for m in flows.values() for v in m.values()), default=1) or 1
@@ -208,15 +228,44 @@ def kpi_block(d: dict) -> str:
                             f'<span class="fill" style="left:{left:.1f}%;width:{w:.1f}%;background:{color}"></span></span>'
                             f'<span class="{cls}" style="text-align:right">{v:+,}</span></div>')
             cards.append(f'<div class="flow"><h4>{label}</h4>{"".join(rows)}</div>')
-        out += '<div class="flows">' + "".join(cards) + "</div>"
-    note = []
-    if d.get("kr_session"):
-        note.append(f"국내 {d['kr_session']}")
-    if d.get("us_session"):
-        note.append(f"미국 {d['us_session']}")
-    if note:
-        out += f'<div class="meta">지표 기준: {" · ".join(note)} 마감</div>'
+        out += '<h3 class="sub">[참고] 전일 투자자별 순매수</h3><div class="flows">' + "".join(cards) + "</div>"
     return out
+
+
+REPO = "kodam92/stock"
+
+
+def read_watchlist():
+    p = ROOT / "watchlist.txt"
+    if not p.exists():
+        return []
+    out = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        out.append(line.split("|")[0].strip())
+    return out
+
+
+def watch_block() -> str:
+    names = read_watchlist()
+    chips = "".join(f'<span class="chip">{html.escape(n)}</span>' for n in names) or '<span class="meta">아직 없음</span>'
+    return f"""<section class="watch">
+<div class="watch-top"><strong>요청 분석 종목</strong><span class="chips">{chips}</span></div>
+<form class="watch-form" onsubmit="return addStock(event)">
+<input id="stockName" maxlength="30" placeholder="추가할 종목명 (예: 삼성전자)" autocomplete="off">
+<button type="submit">추가 요청</button>
+<a href="https://github.com/{REPO}/edit/main/watchlist.txt" target="_blank" rel="noopener">목록 직접 편집</a>
+</form>
+<div class="meta">추가 요청을 누르면 GitHub 요청 화면이 열려요. 거기서 <b>Create / Submit</b>을 눌러 저장하면 다음 날 아침 갱신부터 분석에 포함돼요. 저장소 주인 계정(kodam92)의 요청만 반영돼요.</div>
+</section>
+<script>
+function addStock(e){{e.preventDefault();var n=document.getElementById('stockName').value.trim();
+if(!n){{return false;}}if(n.length>30){{alert('종목명은 30자 이내로 적어 주세요');return false;}}
+var t=encodeURIComponent('[관심종목] '+n);var b=encodeURIComponent('요청 분석 종목 추가: '+n+'\\n\\n(다음 날 아침 갱신 때 watchlist.txt에 반영됩니다)');
+window.open('https://github.com/{REPO}/issues/new?title='+t+'&body='+b,'_blank','noopener');return false;}}
+</script>"""
 
 
 def label(date: str) -> str:
@@ -238,7 +287,8 @@ def main():
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
     for i, (date, path) in enumerate(reports):
-        body = kpi_block(data_for(date)) + "<article>" + md_to_html(path.read_text(encoding="utf-8")) + "</article>"
+        dd = data_for(date)
+        body = kpi_block(dd) + "<article>" + md_to_html(path.read_text(encoding="utf-8")) + "</article>" + flows_block(dd)
         nav = []
         if i + 1 < len(reports):
             nav.append(f'<a href="{reports[i+1][0]}.html">← {label(reports[i+1][0])}</a>')
@@ -249,7 +299,8 @@ def main():
         (DOCS / "pages" / f"{date}.html").write_text(html_, encoding="utf-8")
 
     latest_date, latest_path = reports[0]
-    body = kpi_block(data_for(latest_date)) + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>"
+    ld = data_for(latest_date)
+    body = watch_block() + kpi_block(ld) + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>" + flows_block(ld)
     body += f'<p class="meta">이 리포트의 고정 주소: <a href="pages/{latest_date}.html">pages/{latest_date}.html</a> · <a href="archive.html">지난 리포트 보기</a></p>'
     (DOCS / "index.html").write_text(page(SITE_TITLE, body), encoding="utf-8")
 
