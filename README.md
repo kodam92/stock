@@ -242,7 +242,7 @@
 - 이투데이, [알테오젠 시세](https://www.etoday.co.kr/market/mkt_stkinfo?varIssCd=196170) (12/24 종가)
 - CEO스코어데일리, [알테오젠, 자회사 합병·공장 신설하며 사업구조 재편 속도낸다](https://m.ceoscoredaily.com/page/view/2026122414364417513) (12/24)
 - 더팩트, [알테오젠 폭락, 코스닥 흔들었다…로열티 현실과 기대 괴리](https://news.tf.co.kr/read/economy/2284843.htm) (2026-01-22)
-- 헤럴드경제, [하이브 반토막 어쩌다 [종목Pick]](https://mbiz.heraldcorp.com/article/10979883) (12/24)
+- 헤럴드경제, [하이브 반토막 어쩌다 (종목Pick)](https://mbiz.heraldcorp.com/article/10979883) (12/24)
 <!-- LATEST:END -->
 
 ---
