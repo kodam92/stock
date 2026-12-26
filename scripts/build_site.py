@@ -25,6 +25,7 @@ def inline(text: str) -> str:
     t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    t = t.replace("강세", '<span class="up">강세</span>').replace("약세", '<span class="down">약세</span>')
     # 등락 색: 한국식(상승 빨강, 하락 파랑)
     t = re.sub(r"(?<![\w.])\+(\d[\d,]*(?:\.\d+)?%?)", r'<span class="up">+\1</span>', t)
     t = re.sub(r"(?<![\w.\-~])-(\d[\d,]*(?:\.\d+)?%)", r'<span class="down">-\1</span>', t)
@@ -52,6 +53,11 @@ def md_to_html(md: str) -> str:
         if not s:
             flush_para(); i += 1; continue
         m = re.match(r"^(#{1,6})\s+(.*)$", s)
+        if m and m.group(2).strip() == "출처":
+            flush_para()
+            rest = md_to_html("\n".join(lines[i + 1:]))
+            out.append(f'<details class="src"><summary>출처</summary>{rest}</details>')
+            break
         if m:
             flush_para()
             lvl = len(m.group(1))
@@ -86,6 +92,13 @@ def md_to_html(md: str) -> str:
             items = []
             while i < len(lines) and re.match(r"^\s*(-|\*|\d+\.)\s+", lines[i]):
                 item = re.sub(r"^\s*(-|\*|\d+\.)\s+", "", lines[i])
+                cont = []
+                while i + 1 < len(lines) and re.match(r"^\s{2,}\S", lines[i + 1]) and not re.match(r"^\s*(-|\*|\d+\.)\s+", lines[i + 1]):
+                    cont.append(lines[i + 1].strip()); i += 1
+                if cont:
+                    items.append("<li>" + inline(item) + "".join(f'<br><span class="li{k}">{inline(c)}</span>' for k, c in enumerate(cont)) + "</li>")
+                    i += 1
+                    continue
                 cb = re.match(r"^\[( |x)\]\s+(.*)$", item)
                 if cb:
                     mark = "☑" if cb.group(1) == "x" else "☐"
@@ -141,6 +154,12 @@ a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:20px 0
 .watch-form button{padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
 .watch-form a{font-size:13px}
 h3.sub{font-size:14px;color:var(--muted);margin:0 0 8px}
+article ul{padding-left:18px}article li{margin:8px 0}
+.li0{color:var(--text)}.li1{color:var(--muted);font-size:14px}
+details.src{margin-top:24px;font-size:13px;color:var(--muted)}details.src summary{cursor:pointer}
+@media (max-width:640px){body{font-size:16px}.wrap{padding:0 12px}header .wrap{padding:12px}
+article{padding:2px 14px 16px;border-radius:12px}article h1{font-size:20px}article h2{font-size:18px;margin:22px 0 8px}
+.watch{padding:10px 12px}.watch-form input{min-width:0}header a{font-size:16px}header nav a{margin-left:10px}}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
 .meta{color:var(--muted);font-size:13px;margin-top:14px}
 """
@@ -254,11 +273,11 @@ def watch_block() -> str:
     return f"""<section class="watch">
 <div class="watch-top"><strong>요청 분석 종목</strong><span class="chips">{chips}</span></div>
 <form class="watch-form" onsubmit="return addStock(event)">
-<input id="stockName" maxlength="30" placeholder="추가할 종목명 (예: 삼성전자)" autocomplete="off">
+<input id="stockName" maxlength="30" placeholder="종목명 추가" autocomplete="off">
 <button type="submit">추가 요청</button>
-<a href="https://github.com/{REPO}/edit/main/watchlist.txt" target="_blank" rel="noopener">목록 직접 편집</a>
+<a href="https://github.com/{REPO}/edit/main/watchlist.txt" target="_blank" rel="noopener">목록 편집</a>
 </form>
-<div class="meta">추가 요청을 누르면 GitHub 요청 화면이 열려요. 거기서 <b>Create / Submit</b>을 눌러 저장하면 다음 날 아침 갱신부터 분석에 포함돼요. 저장소 주인 계정(kodam92)의 요청만 반영돼요.</div>
+<div class="meta">GitHub 화면에서 Submit → 다음 날부터 분석 (kodam92 계정만 반영)</div>
 </section>
 <script>
 function addStock(e){{e.preventDefault();var n=document.getElementById('stockName').value.trim();
@@ -288,7 +307,7 @@ def main():
 
     for i, (date, path) in enumerate(reports):
         dd = data_for(date)
-        body = kpi_block(dd) + "<article>" + md_to_html(path.read_text(encoding="utf-8")) + "</article>" + flows_block(dd)
+        body = "<article>" + md_to_html(path.read_text(encoding="utf-8")) + "</article>"
         nav = []
         if i + 1 < len(reports):
             nav.append(f'<a href="{reports[i+1][0]}.html">← {label(reports[i+1][0])}</a>')
@@ -300,8 +319,7 @@ def main():
 
     latest_date, latest_path = reports[0]
     ld = data_for(latest_date)
-    body = watch_block() + kpi_block(ld) + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>" + flows_block(ld)
-    body += f'<p class="meta">이 리포트의 고정 주소: <a href="pages/{latest_date}.html">pages/{latest_date}.html</a> · <a href="archive.html">지난 리포트 보기</a></p>'
+    body = watch_block() + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>"
     (DOCS / "index.html").write_text(page(SITE_TITLE, body), encoding="utf-8")
 
     items = "".join(f'<li><a href="pages/{d}.html">{label(d)}</a></li>' for d, _ in reports)
