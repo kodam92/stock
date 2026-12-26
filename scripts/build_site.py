@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""reports/*.md, data/*.json -> docs/ (GitHub Pages) 정적 사이트 생성. 표준 라이브러리만 사용.
+
+사용: python3 scripts/build_site.py   (저장소 루트에서)
+"""
+import html
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORTS = ROOT / "reports"
+DATA = ROOT / "data"
+DOCS = ROOT / "docs"
+SITE_TITLE = "국내장 모닝 대시보드"
+WEEKDAYS = "월화수목금토일"
+
+
+# ---------- 작은 마크다운 변환기 (이 저장소 리포트에서 쓰는 문법만) ----------
+
+def inline(text: str) -> str:
+    t = html.escape(text, quote=False)
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+               lambda m: f'<a href="{html.escape(m.group(2))}" target="_blank" rel="noopener">{m.group(1)}</a>', t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    # 등락 색: 한국식(상승 빨강, 하락 파랑)
+    t = re.sub(r"(?<![\w.])\+(\d[\d,]*(?:\.\d+)?%?)", r'<span class="up">+\1</span>', t)
+    t = re.sub(r"(?<![\w.\-~])-(\d[\d,]*(?:\.\d+)?%)", r'<span class="down">-\1</span>', t)
+    return t
+
+
+def split_row(line: str):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def md_to_html(md: str) -> str:
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    lines = md.split("\n")
+    out, i = [], 0
+    para = []
+
+    def flush_para():
+        if para:
+            out.append("<p>" + "<br>".join(inline(p) for p in para) + "</p>")
+            para.clear()
+
+    while i < len(lines):
+        line = lines[i]
+        s = line.strip()
+        if not s:
+            flush_para(); i += 1; continue
+        m = re.match(r"^(#{1,6})\s+(.*)$", s)
+        if m:
+            flush_para()
+            lvl = len(m.group(1))
+            out.append(f"<h{lvl}>{inline(m.group(2))}</h{lvl}>")
+            i += 1; continue
+        if re.match(r"^-{3,}$", s):
+            flush_para(); out.append("<hr>"); i += 1; continue
+        if s.startswith(">"):
+            flush_para()
+            buf = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                buf.append(lines[i].strip()[1:].strip()); i += 1
+            out.append('<blockquote>' + "<br>".join(inline(b) for b in buf if b) + "</blockquote>")
+            continue
+        if s.startswith("|") and i + 1 < len(lines) and re.match(r"^\|?\s*:?-{2,}", lines[i + 1].strip()):
+            flush_para()
+            head = split_row(s); i += 2
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append(split_row(lines[i])); i += 1
+            t = ['<div class="tbl"><table><thead><tr>']
+            t += [f"<th>{inline(h)}</th>" for h in head]
+            t.append("</tr></thead><tbody>")
+            for r in rows:
+                t.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>")
+            t.append("</tbody></table></div>")
+            out.append("".join(t)); continue
+        if re.match(r"^(-|\*|\d+\.)\s+", s):
+            flush_para()
+            ordered = bool(re.match(r"^\d+\.", s))
+            tag = "ol" if ordered else "ul"
+            items = []
+            while i < len(lines) and re.match(r"^\s*(-|\*|\d+\.)\s+", lines[i]):
+                item = re.sub(r"^\s*(-|\*|\d+\.)\s+", "", lines[i])
+                cb = re.match(r"^\[( |x)\]\s+(.*)$", item)
+                if cb:
+                    mark = "☑" if cb.group(1) == "x" else "☐"
+                    items.append(f'<li class="check">{mark} {inline(cb.group(2))}</li>')
+                else:
+                    items.append(f"<li>{inline(item)}</li>")
+                i += 1
+            out.append(f"<{tag}>" + "".join(items) + f"</{tag}>")
+            continue
+        para.append(s); i += 1
+    flush_para()
+    return "\n".join(out)
+
+
+# ---------- 페이지 ----------
+
+CSS = """
+:root{--bg:#f6f7f9;--card:#fff;--text:#1d2129;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#d62d2d;--down:#1f5fd6;--th:#f1f3f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--text:#e6e8ec;--muted:#9aa3b2;--line:#2a2f3a;--accent:#7aa2ff;--up:#ff6b6b;--down:#6ea8ff;--th:#1e222b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:12px;flex-wrap:wrap}
+header a{color:var(--text);text-decoration:none;font-weight:700;font-size:18px}
+header nav a{font-weight:500;font-size:14px;color:var(--muted);margin-left:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .n{font-size:12px;color:var(--muted)}.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .c{font-size:13px;font-variant-numeric:tabular-nums}
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:18px}
+.flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.flow h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+.bar{display:grid;grid-template-columns:56px 1fr 90px;align-items:center;gap:8px;font-size:13px;margin:4px 0;font-variant-numeric:tabular-nums}
+.bar .track{position:relative;height:10px;background:var(--th);border-radius:5px}
+.bar .fill{position:absolute;top:0;height:10px;border-radius:5px}
+.bar .mid{position:absolute;left:50%;top:-2px;width:1px;height:14px;background:var(--muted)}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 24px 22px;margin-bottom:28px}
+article h1{font-size:24px;margin:18px 0 8px}article h2{font-size:19px;margin:28px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h3{font-size:16px;margin:20px 0 8px}
+blockquote{margin:10px 0;padding:10px 14px;background:var(--th);border-left:3px solid var(--accent);border-radius:6px;color:var(--muted);font-size:14px}
+.tbl{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--th);font-weight:600;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.up{color:var(--up)}.down{color:var(--down)}li.check{list-style:none;margin-left:-18px}
+.archive{list-style:none;padding:0}.archive li{padding:8px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
+.meta{color:var(--muted);font-size:13px;margin-top:14px}
+"""
+
+
+def page(title: str, body: str, base: str = "") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>{CSS}</style></head>
+<body><header><div class="wrap"><a href="{base}index.html">📈 {SITE_TITLE}</a>
+<nav><a href="{base}index.html">최신</a><a href="{base}archive.html">지난 리포트</a></nav></div></header>
+<main class="wrap">{body}</main>
+<footer>공개 기사·지표를 정리한 참고 자료이며 투자 권유가 아닙니다. 방향과 전망은 추정입니다.</footer>
+</body></html>
+"""
+
+
+def fmt_num(v, digits=2):
+    return f"{v:,.{digits}f}"
+
+
+def chg_html(pct=None, chg=None):
+    if pct is None and chg is None:
+        return '<span class="c">&nbsp;</span>'
+    val = pct if pct is not None else chg
+    cls = "up" if val > 0 else ("down" if val < 0 else "")
+    sign = "+" if val > 0 else ""
+    parts = []
+    if chg is not None:
+        parts.append(f"{sign}{fmt_num(chg)}")
+    if pct is not None:
+        parts.append(f"({sign}{pct:.2f}%)")
+    return f'<div class="c {cls}">{" ".join(parts)}</div>'
+
+
+def kpi_block(d: dict) -> str:
+    if not d:
+        return ""
+    kr, us = d.get("kr", {}), d.get("us", {})
+    tiles = []
+    for name, key, src in [("코스피", "kospi", kr), ("코스닥", "kosdaq", kr),
+                           ("S&P500", "sp500", us), ("나스닥", "nasdaq", us), ("다우", "dow", us)]:
+        x = src.get(key)
+        if isinstance(x, dict) and "close" in x:
+            tiles.append(f'<div class="kpi"><div class="n">{html.escape(name)}</div><div class="v">{fmt_num(x["close"])}</div>'
+                         f'{chg_html(x.get("pct"), x.get("chg"))}</div>')
+    if kr.get("usdkrw"):
+        tiles.append(f'<div class="kpi"><div class="n">원·달러</div><div class="v">{fmt_num(kr["usdkrw"], 1)}</div>{chg_html()}</div>')
+    if us.get("us10y_pct"):
+        tiles.append(f'<div class="kpi"><div class="n">미 10년물</div><div class="v">{us["us10y_pct"]:.2f}%</div>{chg_html()}</div>')
+    out = '<div class="kpis">' + "".join(tiles) + "</div>"
+
+    flows = kr.get("flows_100m_krw", {})
+    if flows:
+        mx = max((abs(v) for m in flows.values() for v in m.values()), default=1) or 1
+        cards = []
+        for mkt, label in [("kospi", "코스피 투자자별 순매수 (억 원)"), ("kosdaq", "코스닥 투자자별 순매수 (억 원)")]:
+            m = flows.get(mkt)
+            if not m:
+                continue
+            rows = []
+            for k, nm in [("individual", "개인"), ("foreign", "외국인"), ("institution", "기관")]:
+                v = m.get(k)
+                if v is None:
+                    continue
+                w = abs(v) / mx * 50
+                left = 50 if v >= 0 else 50 - w
+                color = "var(--up)" if v >= 0 else "var(--down)"
+                cls = "up" if v > 0 else "down"
+                rows.append(f'<div class="bar"><span>{nm}</span><span class="track"><span class="mid"></span>'
+                            f'<span class="fill" style="left:{left:.1f}%;width:{w:.1f}%;background:{color}"></span></span>'
+                            f'<span class="{cls}" style="text-align:right">{v:+,}</span></div>')
+            cards.append(f'<div class="flow"><h4>{label}</h4>{"".join(rows)}</div>')
+        out += '<div class="flows">' + "".join(cards) + "</div>"
+    note = []
+    if d.get("kr_session"):
+        note.append(f"국내 {d['kr_session']}")
+    if d.get("us_session"):
+        note.append(f"미국 {d['us_session']}")
+    if note:
+        out += f'<div class="meta">지표 기준: {" · ".join(note)} 마감</div>'
+    return out
+
+
+def label(date: str) -> str:
+    from datetime import date as dt
+    y, m, dd = map(int, date.split("-"))
+    return f"{date} ({WEEKDAYS[dt(y, m, dd).weekday()]})"
+
+
+def main():
+    files = sorted(REPORTS.glob("*/*.md")) + sorted(REPORTS.glob("*.md"))
+    reports = sorted({p.stem: p for p in files if re.match(r"\d{4}-\d{2}-\d{2}$", p.stem)}.items(), reverse=True)
+    if not reports:
+        raise SystemExit("reports/ 에 리포트가 없습니다")
+    (DOCS / "reports").mkdir(parents=True, exist_ok=True)
+    (DOCS / ".nojekyll").write_text("")
+
+    def data_for(date):
+        p = DATA / f"{date}.json"
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+    for i, (date, path) in enumerate(reports):
+        body = kpi_block(data_for(date)) + "<article>" + md_to_html(path.read_text(encoding="utf-8")) + "</article>"
+        nav = []
+        if i + 1 < len(reports):
+            nav.append(f'<a href="{reports[i+1][0]}.html">← {label(reports[i+1][0])}</a>')
+        if i > 0:
+            nav.append(f'<a href="{reports[i-1][0]}.html">{label(reports[i-1][0])} →</a>')
+        body += '<p class="meta">' + " &nbsp;|&nbsp; ".join(nav) + "</p>" if nav else ""
+        html_ = page(f"{label(date)} · {SITE_TITLE}", body, base="../")
+        (DOCS / "reports" / f"{date}.html").write_text(html_, encoding="utf-8")
+
+    latest_date, latest_path = reports[0]
+    body = kpi_block(data_for(latest_date)) + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>"
+    body += f'<p class="meta">이 리포트의 고정 주소: <a href="reports/{latest_date}.html">reports/{latest_date}.html</a> · <a href="archive.html">지난 리포트 보기</a></p>'
+    (DOCS / "index.html").write_text(page(SITE_TITLE, body), encoding="utf-8")
+
+    items = "".join(f'<li><a href="reports/{d}.html">{label(d)}</a></li>' for d, _ in reports)
+    (DOCS / "archive.html").write_text(
+        page(f"지난 리포트 · {SITE_TITLE}", f"<article><h1>지난 리포트</h1><ul class='archive'>{items}</ul></article>"),
+        encoding="utf-8")
+    print(f"built {len(reports)} report(s); latest {latest_date}")
+
+
+if __name__ == "__main__":
+    main()

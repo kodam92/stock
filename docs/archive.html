@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지난 리포트 · 국내장 모닝 대시보드</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1d2129;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#d62d2d;--down:#1f5fd6;--th:#f1f3f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--text:#e6e8ec;--muted:#9aa3b2;--line:#2a2f3a;--accent:#7aa2ff;--up:#ff6b6b;--down:#6ea8ff;--th:#1e222b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:12px;flex-wrap:wrap}
+header a{color:var(--text);text-decoration:none;font-weight:700;font-size:18px}
+header nav a{font-weight:500;font-size:14px;color:var(--muted);margin-left:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .n{font-size:12px;color:var(--muted)}.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .c{font-size:13px;font-variant-numeric:tabular-nums}
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:18px}
+.flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.flow h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+.bar{display:grid;grid-template-columns:56px 1fr 90px;align-items:center;gap:8px;font-size:13px;margin:4px 0;font-variant-numeric:tabular-nums}
+.bar .track{position:relative;height:10px;background:var(--th);border-radius:5px}
+.bar .fill{position:absolute;top:0;height:10px;border-radius:5px}
+.bar .mid{position:absolute;left:50%;top:-2px;width:1px;height:14px;background:var(--muted)}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 24px 22px;margin-bottom:28px}
+article h1{font-size:24px;margin:18px 0 8px}article h2{font-size:19px;margin:28px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+article h3{font-size:16px;margin:20px 0 8px}
+blockquote{margin:10px 0;padding:10px 14px;background:var(--th);border-left:3px solid var(--accent);border-radius:6px;color:var(--muted);font-size:14px}
+.tbl{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--th);font-weight:600;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.up{color:var(--up)}.down{color:var(--down)}li.check{list-style:none;margin-left:-18px}
+.archive{list-style:none;padding:0}.archive li{padding:8px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
+.meta{color:var(--muted);font-size:13px;margin-top:14px}
+</style></head>
+<body><header><div class="wrap"><a href="index.html">📈 국내장 모닝 대시보드</a>
+<nav><a href="index.html">최신</a><a href="archive.html">지난 리포트</a></nav></div></header>
+<main class="wrap"><article><h1>지난 리포트</h1><ul class='archive'><li><a href="reports/2026-12-28.html">2026-12-28 (월)</a></li></ul></article></main>
+<footer>공개 기사·지표를 정리한 참고 자료이며 투자 권유가 아닙니다. 방향과 전망은 추정입니다.</footer>
+</body></html>
