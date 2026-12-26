@@ -121,6 +121,7 @@ header nav a{font-weight:500;font-size:14px;color:var(--muted);margin-left:14px}
 .bar .track{position:relative;height:10px;background:var(--th);border-radius:5px}
 .bar .fill{position:absolute;top:0;height:10px;border-radius:5px}
 .bar .mid{position:absolute;left:50%;top:-2px;width:1px;height:14px;background:var(--muted)}
+main>article:first-child{margin-top:18px}
 article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 24px 22px;margin-bottom:28px}
 article h1{font-size:24px;margin:18px 0 8px}article h2{font-size:19px;margin:28px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
 hr+h2{border-top:0;padding-top:0}
