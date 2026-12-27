@@ -61,7 +61,8 @@ def md_to_html(md: str) -> str:
         if m:
             flush_para()
             lvl = len(m.group(1))
-            out.append(f"<h{lvl}>{inline(m.group(2))}</h{lvl}>")
+            cls = ' class="pick"' if "단타" in m.group(2) else ""
+            out.append(f"<h{lvl}{cls}>{inline(m.group(2))}</h{lvl}>")
             i += 1; continue
         if re.match(r"^-{3,}$", s):
             flush_para(); out.append("<hr>"); i += 1; continue
@@ -156,6 +157,7 @@ a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:20px 0
 h3.sub{font-size:14px;color:var(--muted);margin:0 0 8px}
 article ul{padding-left:18px}article li{margin:8px 0}
 .li0{color:var(--text)}.li1{color:var(--muted);font-size:14px}
+h2.pick{color:var(--accent)}
 details.src{margin-top:24px;font-size:13px;color:var(--muted)}details.src summary{cursor:pointer}
 @media (max-width:640px){body{font-size:16px}.wrap{padding:0 12px}header .wrap{padding:12px}
 article{padding:2px 14px 16px;border-radius:12px}article h1{font-size:20px}article h2{font-size:18px;margin:22px 0 8px}
