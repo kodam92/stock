@@ -264,15 +264,27 @@
       }
     }
   ],
-  "daytrade_pick": {
-    "name": "LG CNS",
-    "code": "064400",
-    "prev_close": 104700,
-    "entry": "103000-105000",
-    "add_above": 105700,
-    "no_chase_open_above": 107000,
-    "target": 108500,
-    "stop": 101500,
-    "exit": "15:00 전 전량 청산"
-  }
+  "daytrade_picks": [
+    {
+      "name": "LG CNS",
+      "code": "064400",
+      "prev_close": 104700,
+      "entry": "103000-105000",
+      "add_above": 105700,
+      "no_chase_open_above": 107000,
+      "target": 108500,
+      "stop": 101500,
+      "exit": "15:00 전 전량 청산"
+    },
+    {
+      "name": "현대차",
+      "code": "005380",
+      "prev_close": 326500,
+      "entry": "322000-327000",
+      "no_chase_open_above": 333000,
+      "target": 337000,
+      "stop": 316500,
+      "exit": "15:00 전 전량 청산"
+    }
+  ]
 }
