@@ -167,16 +167,50 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
 """
 
 
-def page(title: str, body: str, base: str = "") -> str:
+LATEST_DATE = ""  # main()에서 최신 리포트 날짜로 채움
+
+# 휴대폰 브라우저가 예전 페이지를 캐시에서 보여주는 것을 막는 스크립트.
+# latest.json(빌드 때마다 새로 씀)을 캐시 없이 읽어, 화면의 최신 날짜가 더 오래됐으면 새 주소로 다시 엽니다.
+FRESH_JS = """
+(function(){
+  var base = document.documentElement.getAttribute('data-base') || '';
+  var built = document.documentElement.getAttribute('data-latest') || '';
+  var isHome = document.documentElement.getAttribute('data-home') === '1';
+  function goLatest(date){ location.href = base + 'index.html?v=' + (date || Date.now()); }
+  var links = document.querySelectorAll('a[data-latest-link]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function(e){ e.preventDefault(); goLatest(Date.now()); });
+  }
+  function check(){
+    fetch(base + 'latest.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j || !j.date || j.date === built) return;
+        if (isHome && location.search.indexOf('v=' + j.date) === -1) { location.replace(base + 'index.html?v=' + j.date); }
+        for (var i = 0; i < links.length; i++) { links[i].href = base + 'index.html?v=' + j.date; }
+      }).catch(function(){});
+  }
+  check();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) check(); });
+})();
+"""
+
+
+def page(title: str, body: str, base: str = "", home: bool = False) -> str:
+    latest_href = f"{base}index.html?v={LATEST_DATE}"
     return f"""<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko" data-base="{base}" data-latest="{LATEST_DATE}" data-home="{'1' if home else '0'}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>{html.escape(title)}</title>
 <style>{CSS}</style></head>
-<body><header><div class="wrap"><a href="{base}index.html">📈 {SITE_TITLE}</a>
-<nav><a href="{base}index.html">최신</a><a href="{base}archive.html">지난 리포트</a></nav></div></header>
+<body><header><div class="wrap"><a href="{latest_href}" data-latest-link>📈 {SITE_TITLE}</a>
+<nav><a href="{latest_href}" data-latest-link>최신</a><a href="{base}archive.html">지난 리포트</a></nav></div></header>
 <main class="wrap">{body}</main>
 <footer>공개 기사·지표를 정리한 참고 자료이며 투자 권유가 아닙니다. 방향과 전망은 추정입니다.</footer>
+<script>{FRESH_JS}</script>
 </body></html>
 """
 
@@ -302,6 +336,9 @@ def main():
         raise SystemExit("reports/ 에 리포트가 없습니다")
     (DOCS / "pages").mkdir(parents=True, exist_ok=True)
     (DOCS / ".nojekyll").write_text("")
+    global LATEST_DATE
+    LATEST_DATE = reports[0][0]
+    (DOCS / "latest.json").write_text(json.dumps({"date": LATEST_DATE}) + "\n", encoding="utf-8")
 
     def data_for(date):
         p = DATA / f"{date}.json"
@@ -322,7 +359,7 @@ def main():
     latest_date, latest_path = reports[0]
     ld = data_for(latest_date)
     body = watch_block() + "<article>" + md_to_html(latest_path.read_text(encoding="utf-8")) + "</article>"
-    (DOCS / "index.html").write_text(page(SITE_TITLE, body), encoding="utf-8")
+    (DOCS / "index.html").write_text(page(SITE_TITLE, body, home=True), encoding="utf-8")
 
     items = "".join(f'<li><a href="pages/{d}.html">{label(d)}</a></li>' for d, _ in reports)
     (DOCS / "archive.html").write_text(

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko" data-base="" data-latest="2026-12-29" data-home="1"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>국내장 모닝 대시보드</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#1d2129;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#d62d2d;--down:#1f5fd6;--th:#f1f3f6}
@@ -51,8 +54,8 @@ article{padding:2px 14px 16px;border-radius:12px}article h1{font-size:20px}artic
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
 .meta{color:var(--muted);font-size:13px;margin-top:14px}
 </style></head>
-<body><header><div class="wrap"><a href="index.html">📈 국내장 모닝 대시보드</a>
-<nav><a href="index.html">최신</a><a href="archive.html">지난 리포트</a></nav></div></header>
+<body><header><div class="wrap"><a href="index.html?v=2026-12-29" data-latest-link>📈 국내장 모닝 대시보드</a>
+<nav><a href="index.html?v=2026-12-29" data-latest-link>최신</a><a href="archive.html">지난 리포트</a></nav></div></header>
 <main class="wrap"><section class="watch">
 <div class="watch-top"><strong>요청 분석 종목</strong><span class="chips"><span class="chip">알테오젠</span><span class="chip">하이브</span><span class="chip">한화비전</span></span></div>
 <form class="watch-form" onsubmit="return addStock(event)">
@@ -86,4 +89,27 @@ window.open('https://github.com/kodam92/stock/issues/new?title='+t+'&body='+b,'_
 <ul><li>09:00 삼성전자 배당락 후 시초가와 개인 매도 지속 여부</li><li>내일(12/30) 올해 마지막 거래일 · 12/31 휴장 · 1/4 오전 10시 개장</li><li>미 연준 회의록 12/31 새벽(한국 시간) 공개</li></ul>
 <details class="src"><summary>출처</summary><ul><li>이투데이, <a href="https://www.etoday.co.kr/news/view/2665956" target="_blank" rel="noopener">코스피 2% 하락해 5130선 마감⋯배당 막차에도 짐 싼 개미</a> · <a href="https://www.etoday.co.kr/news/view/2665974" target="_blank" rel="noopener">급등락주 12/28</a> (12/28)</li><li>자본시장뉴스, <a href="https://www.jabon.co.kr/news/articleView.html?idxno=10651" target="_blank" rel="noopener">코스피 배당 막차에도 급락…개인 2조대 순매도</a> · 파이낸셜뉴스, <a href="https://www.fnnews.com/news/202612281413251577" target="_blank" rel="noopener">반도체 투심 위축</a></li><li>비즈니스포스트, <a href="https://www.businesspost.co.kr/BP?command=article_view&amp;amp;num=455439" target="_blank" rel="noopener">현대차 주가 4%대 내려</a> · 뉴스핌, <a href="https://www.newspim.com/news/view/20261228000264" target="_blank" rel="noopener">현대차 6%대 하락</a></li><li>핀포인트뉴스, <a href="https://www.pinpointnews.co.kr/news/articleView.html?idxno=518422" target="_blank" rel="noopener">코스닥 외국인 안랩 집중 매수</a> · 톱스타뉴스, <a href="https://www.topstarnews.net/news/articleView.html?idxno=16311768" target="_blank" rel="noopener">배당락 4년 만에 최대 전망</a></li><li>AP(Yahoo), <a href="https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214251417.html" target="_blank" rel="noopener">How major US stock indexes fared 12/28/2026</a> · The Company Chronicle, <a href="https://thecompanychronicle.com/story/stocks-close-chip-index-rises-cuba-china-curbs-december-28-2026" target="_blank" rel="noopener">chip index rose 0.8%</a></li><li>Coinpaper, <a href="https://coinpaper.com/41500/stock-market-today-cuba-strikes-send-s-and-p-500-and-nasdaq-lower" target="_blank" rel="noopener">Cuba Strikes Send S&amp;P 500 and Nasdaq Lower</a></li><li>알파스퀘어, <a href="https://alphasquare.co.kr/home/stock/stock-summary?code=068270" target="_blank" rel="noopener">셀트리온</a> · <a href="https://alphasquare.co.kr/home/stock/stock-summary?code=108490" target="_blank" rel="noopener">로보티즈</a> · <a href="https://alphasquare.co.kr/home/stock/stock-summary?code=053800" target="_blank" rel="noopener">안랩</a> · <a href="https://alphasquare.co.kr/home/stock/stock-summary?code=196170" target="_blank" rel="noopener">알테오젠</a> (주가·수급) · 이투데이, <a href="https://www.etoday.co.kr/market/mkt_stkinfo?varIssCd=489790" target="_blank" rel="noopener">한화비전 시세</a></li></ul></details></article></main>
 <footer>공개 기사·지표를 정리한 참고 자료이며 투자 권유가 아닙니다. 방향과 전망은 추정입니다.</footer>
+<script>
+(function(){
+  var base = document.documentElement.getAttribute('data-base') || '';
+  var built = document.documentElement.getAttribute('data-latest') || '';
+  var isHome = document.documentElement.getAttribute('data-home') === '1';
+  function goLatest(date){ location.href = base + 'index.html?v=' + (date || Date.now()); }
+  var links = document.querySelectorAll('a[data-latest-link]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function(e){ e.preventDefault(); goLatest(Date.now()); });
+  }
+  function check(){
+    fetch(base + 'latest.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j || !j.date || j.date === built) return;
+        if (isHome && location.search.indexOf('v=' + j.date) === -1) { location.replace(base + 'index.html?v=' + j.date); }
+        for (var i = 0; i < links.length; i++) { links[i].href = base + 'index.html?v=' + j.date; }
+      }).catch(function(){});
+  }
+  check();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) check(); });
+})();
+</script>
 </body></html>

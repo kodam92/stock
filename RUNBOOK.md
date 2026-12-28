@@ -81,8 +81,9 @@
    - **관심 종목 의견:** `매수`, `조건부 매수`, `보유`, `보유(관망)`, `비중 축소`, `매도` 중에서 고릅니다. 가격 기준은 전일 고가·저가나 최근 종가 같은 실제 가격으로 적습니다. 근거 문장을 반복하지 않습니다.
 2. `data/YYYY-MM-DD.json`: 핵심 숫자(지수, 투자자별 순매수, 종목별 수급 상위, `watchlist_opinions`). 같은 필드 이름을 유지합니다.
 3. `README.md`: 맨 위 '최신 리포트' 링크와 `<!-- LATEST:START -->`~`<!-- LATEST:END -->` 사이를 새 리포트 내용으로 바꾸고, `<!-- ARCHIVE:START -->` 목록 맨 위에 새 링크를 추가합니다. 다른 부분은 그대로 둡니다.
-4. **웹페이지 다시 만들기:** 저장소 루트에서 `python3 scripts/build_site.py`를 실행합니다. 루트의 `index.html`, `archive.html`, `pages/날짜.html`(GitHub Pages로 공개되는 대시보드 페이지)이 새 리포트와 JSON으로 다시 만들어집니다. 표준 라이브러리만 쓰므로 설치할 것은 없습니다. 오류가 나면 리포트의 마크다운 문법(표, 목록)을 확인합니다.
-5. `reports/`, `data/`(단타 기록 포함), `README.md`, `watchlist.txt`, `index.html`, `archive.html`, `pages/`를 함께 커밋하고 `main`에 push합니다.
+4. **웹페이지 다시 만들기:** 저장소 루트에서 `python3 scripts/build_site.py`를 실행합니다. 루트의 `index.html`, `archive.html`, `pages/날짜.html`(GitHub Pages로 공개되는 대시보드 페이지)과 `latest.json`(최신 리포트 날짜)이 새 리포트와 JSON으로 다시 만들어집니다.
+   - **첫 화면과 상단 '최신'은 항상 가장 최근 리포트여야 합니다(사용자 요청, 2026-12-29).** `index.html`은 가장 최근 날짜 리포트로, '최신' 링크는 `index.html?v=최신날짜`로 만들어집니다. 각 페이지는 열릴 때 `latest.json`을 캐시 없이 읽어, 휴대폰에 예전 페이지가 캐시돼 있으면 최신으로 다시 엽니다. `latest.json`을 빠뜨리거나 손으로 고치지 말고, 이 동작을 지우지 마세요. 표준 라이브러리만 쓰므로 설치할 것은 없습니다. 오류가 나면 리포트의 마크다운 문법(표, 목록)을 확인합니다.
+5. `reports/`, `data/`(단타 기록 포함), `README.md`, `watchlist.txt`, `index.html`, `archive.html`, `latest.json`, `pages/`를 함께 커밋하고 `main`에 push합니다.
 
 ## 원칙
 

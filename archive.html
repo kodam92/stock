@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko" data-base="" data-latest="2026-12-29" data-home="0"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>지난 리포트 · 국내장 모닝 대시보드</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#1d2129;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#d62d2d;--down:#1f5fd6;--th:#f1f3f6}
@@ -51,8 +54,31 @@ article{padding:2px 14px 16px;border-radius:12px}article h1{font-size:20px}artic
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
 .meta{color:var(--muted);font-size:13px;margin-top:14px}
 </style></head>
-<body><header><div class="wrap"><a href="index.html">📈 국내장 모닝 대시보드</a>
-<nav><a href="index.html">최신</a><a href="archive.html">지난 리포트</a></nav></div></header>
+<body><header><div class="wrap"><a href="index.html?v=2026-12-29" data-latest-link>📈 국내장 모닝 대시보드</a>
+<nav><a href="index.html?v=2026-12-29" data-latest-link>최신</a><a href="archive.html">지난 리포트</a></nav></div></header>
 <main class="wrap"><article><h1>지난 리포트</h1><ul class='archive'><li><a href="pages/2026-12-29.html">2026-12-29 (화)</a></li><li><a href="pages/2026-12-28.html">2026-12-28 (월)</a></li></ul></article></main>
 <footer>공개 기사·지표를 정리한 참고 자료이며 투자 권유가 아닙니다. 방향과 전망은 추정입니다.</footer>
+<script>
+(function(){
+  var base = document.documentElement.getAttribute('data-base') || '';
+  var built = document.documentElement.getAttribute('data-latest') || '';
+  var isHome = document.documentElement.getAttribute('data-home') === '1';
+  function goLatest(date){ location.href = base + 'index.html?v=' + (date || Date.now()); }
+  var links = document.querySelectorAll('a[data-latest-link]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function(e){ e.preventDefault(); goLatest(Date.now()); });
+  }
+  function check(){
+    fetch(base + 'latest.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j || !j.date || j.date === built) return;
+        if (isHome && location.search.indexOf('v=' + j.date) === -1) { location.replace(base + 'index.html?v=' + j.date); }
+        for (var i = 0; i < links.length; i++) { links[i].href = base + 'index.html?v=' + j.date; }
+      }).catch(function(){});
+  }
+  check();
+  window.addEventListener('pageshow', function(e){ if (e.persisted) check(); });
+})();
+</script>
 </body></html>
